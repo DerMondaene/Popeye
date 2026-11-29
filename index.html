@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>POPEYE – Game & Watch Wide Screen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at center, #2d241e 0%, #16110e 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            overflow-x: hidden;
+        }
+
+        /* Äußeres Navy-Gehäuse */
+        .gw-casing {
+            width: 100%;
+            max-width: 920px;
+            aspect-ratio: 16 / 9.6;
+            background: linear-gradient(145deg, #1b3d6d 0%, #0f2647 60%, #0a1a33 100%);
+            border-radius: 26px;
+            padding: clamp(8px, 1.5vw, 15px);
+            box-shadow:
+                0 28px 60px rgba(0, 0, 0, 0.75),
+                0 8px 20px rgba(0, 0, 0, 0.5),
+                inset 0 2px 3px rgba(255, 255, 255, 0.25),
+                inset 0 -3px 6px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        /* Gebürstete Gold-/Champagner-Metallplatte */
+        .gw-faceplate {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            background:
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(255, 255, 255, 0.03) 0px,
+                    rgba(255, 255, 255, 0.03) 1px,
+                    transparent 1px,
+                    transparent 3px
+                ),
+                linear-gradient(135deg, #e5d4a8 0%, #cbb47c 35%, #dcc896 65%, #b59b62 100%);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.7),
+                inset 0 -2px 4px rgba(80, 60, 20, 0.5);
+            display: grid;
+            grid-template-columns: 21% 58% 21%;
+            align-items: center;
+            padding: clamp(6px, 1.4vw, 14px);
+            position: relative;
+        }
+
+        /* Klassisches Game & Watch Logo oben links */
+        .gw-logo-box {
+            border: clamp(1.5px, 0.25vw, 2.5px) solid #14181f;
+            border-radius: 6px;
+            padding: 3px 6px;
+            background: rgba(255, 255, 255, 0.12);
+            text-align: center;
+            line-height: 1.02;
+            color: #14181f;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .gw-logo-title {
+            font-weight: 900;
+            font-size: clamp(9px, 1.5vw, 15px);
+            letter-spacing: 0.04em;
+            display: block;
+        }
+
+        .gw-logo-amp {
+            font-weight: 900;
+            font-size: clamp(8px, 1.3vw, 13px);
+            display: block;
+        }
+
+        .gw-nintendo {
+            font-weight: 900;
+            font-size: clamp(8px, 1.25vw, 13px);
+            color: #14181f;
+            letter-spacing: -0.02em;
+            margin-top: 3px;
+            text-align: center;
+        }
+
+        /* Bildschirm-Rahmen (Bezel) */
+        .gw-screen-section {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2px 4px;
+        }
+
+        .gw-title-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #14181f;
+            font-weight: 900;
+            font-size: clamp(11px, 1.9vw, 20px);
+            letter-spacing: 0.12em;
+            line-height: 1;
+        }
+
+        .gw-title-line {
+            height: 2px;
+            flex: 1;
+            background: #14181f;
+            opacity: 0.85;
+        }
+
+        .gw-wide-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #14181f;
+            font-weight: 800;
+            font-size: clamp(8px, 1.25vw, 13px);
+            letter-spacing: 0.16em;
+            line-height: 1;
+        }
+
+        /* Vertiefter LCD-Schacht */
+        .gw-bezel-outer {
+            width: 100%;
+            flex: 1;
+            margin: clamp(3px, 0.6vw, 6px) 0;
+            background: linear-gradient(145deg, #b89f68, #e6d6ac);
+            border-radius: 12px;
+            padding: clamp(4px, 0.8vw, 8px);
+            box-shadow:
+                inset 0 2px 4px rgba(55, 40, 10, 0.45),
+                0 1px 1px rgba(255, 255, 255, 0.6);
+            display: flex;
+        }
+
+        .gw-bezel-navy {
+            width: 100%;
+            height: 100%;
+            background: #112a4e;
+            border-radius: 8px;
+            padding: clamp(4px, 0.7vw, 7px);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8);
+            display: flex;
+        }
+
+        /* Reflektierendes LCD-Display */
+        .gw-lcd-screen {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(160deg, #b8c4b0 0%, #a6b49e 55%, #96a48e 100%);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            box-shadow:
+                inset 0 3px 8px rgba(0, 0, 0, 0.38),
+                inset 0 0 14px rgba(20, 28, 18, 0.25);
+        }
+
+        .gw-lcd-screen canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Rote Aktionsknöpfe */
+        .gw-red-btn-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gw-red-btn {
+            width: clamp(34px, 5.4vw, 54px);
+            height: clamp(34px, 5.4vw, 54px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #f04b3e 0%, #c82318 65%, #8f140c 100%);
+            border: clamp(2.5px, 0.45vw, 4.5px) solid #112a4e;
+            box-shadow:
+                0 4px 6px rgba(0, 0, 0, 0.45),
+                inset 0 2px 3px rgba(255, 190, 180, 0.65),
+                inset 0 -3px 4px rgba(90, 10, 5, 0.7);
+            cursor: pointer;
+            transition: transform 0.05s ease, box-shadow 0.05s ease;
+            touch-action: manipulation;
+        }
+
+        .gw-red-btn:active,
+        .gw-red-btn.pressed {
+            transform: translateY(2px) scale(0.95);
+            box-shadow:
+                0 1px 2px rgba(0, 0, 0, 0.5),
+                inset 0 2px 5px rgba(60, 5, 0, 0.8);
+        }
+
+        /* Richtungspfeile an den roten Knöpfen */
+        .dir-arrow {
+            position: absolute;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        .arrow-tr {
+            top: -7px;
+            right: -7px;
+            border-left: 7px solid transparent;
+            border-right: 7px solid transparent;
+            border-bottom: 12px solid #112a4e;
+            transform: rotate(45deg);
+        }
+
+        .arrow-br {
+            bottom: -7px;
+            right: -7px;
+            border-left: 7px solid transparent;
+            border-right: 7px solid transparent;
+            border-bottom: 12px solid #112a4e;
+            transform: rotate(135deg);
+        }
+
+        .arrow-tl {
+            top: -7px;
+            left: -7px;
+            border-left: 7px solid transparent;
+            border-right: 7px solid transparent;
+            border-bottom: 12px solid #112a4e;
+            transform: rotate(-45deg);
+        }
+
+        .arrow-bl {
+            bottom: -7px;
+            left: -7px;
+            border-left: 7px solid transparent;
+            border-right: 7px solid transparent;
+            border-bottom: 12px solid #112a4e;
+            transform: rotate(-135deg);
+        }
+
+        /* Ovale graue Gummitasten (GAME A, GAME B, TIME) */
+        .gw-pill-btn {
+            width: clamp(32px, 4.6vw, 46px);
+            height: clamp(16px, 2.3vw, 23px);
+            border-radius: 999px;
+            background: linear-gradient(180deg, #d8d9dd 0%, #9fa2a8 100%);
+            border: 2px solid #112a4e;
+            box-shadow:
+                0 2px 4px rgba(0, 0, 0, 0.4),
+                inset 0 1px 2px rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            transition: transform 0.06s ease;
+            touch-action: manipulation;
+        }
+
+        .gw-pill-btn:active,
+        .gw-pill-btn.pressed {
+            transform: translateY(1.5px) scale(0.95);
+            box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .gw-pill-label {
+            font-size: clamp(7px, 1.05vw, 11px);
+            font-weight: 800;
+            color: #14181f;
+            letter-spacing: 0.03em;
+            margin-top: 2px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        /* Versenkte ALARM / ACL Pinholes */
+        .gw-pinhole-btn {
+            width: clamp(11px, 1.5vw, 15px);
+            height: clamp(11px, 1.5vw, 15px);
+            border-radius: 50%;
+            background: radial-gradient(circle, #35383d 35%, #7c7f85 85%);
+            border: 1.5px solid #594a28;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .gw-pinhole-btn:active {
+            transform: scale(0.9);
+        }
+
+        .gw-pinhole-label {
+            font-size: clamp(6px, 0.85vw, 9px);
+            font-weight: 800;
+            color: #14181f;
+            margin-top: 1px;
+        }
+
+        @media (max-width: 640px) {
+            .gw-casing {
+                aspect-ratio: 16 / 10.6;
+                border-radius: 18px;
+            }
+            .arrow-tr, .arrow-br, .arrow-tl, .arrow-bl {
+                border-left-width: 5px;
+                border-right-width: 5px;
+                border-bottom-width: 9px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Haupt-Handheld-Gehäuse -->
+    <div class="gw-casing" role="application" aria-label="Nintendo Game & Watch Popeye LCD Spiel">
+        <div class="gw-faceplate">
+
+            <!-- LINKE SEITE: Logo & 2 Linke Fangtasten -->
+            <div class="h-full flex flex-col justify-between items-center py-1">
+                <div class="flex flex-col items-center">
+                    <div class="gw-logo-box">
+                        <span class="gw-logo-title">GAME</span>
+                        <span class="gw-logo-amp">&amp;</span>
+                        <span class="gw-logo-title">WATCH</span>
+                    </div>
+                    <div class="gw-nintendo">Nintendo<sup class="text-[0.6em]">®</sup></div>
+                </div>
+
+                <!-- Linke rote Tasten (Oben-Links & Unten-Links) -->
+                <div class="flex flex-col items-center gap-3 sm:gap-5 mb-1">
+                    <div class="gw-red-btn-wrap">
+                        <button id="btn-tl" class="gw-red-btn" aria-label="Oben Links fangen" title="Oben Links (Taste Q / 7)"></button>
+                        <div class="dir-arrow arrow-tr"></div>
+                    </div>
+                    <div class="gw-red-btn-wrap">
+                        <button id="btn-bl" class="gw-red-btn" aria-label="Unten Links fangen" title="Unten Links (Taste A / 1)"></button>
+                        <div class="dir-arrow arrow-br"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MITTE: POPEYE LCD BILDSCHIRM -->
+            <div class="gw-screen-section">
+                <div class="gw-title-bar">
+                    <div class="gw-title-line"></div>
+                    <span>POPEYE</span>
+                    <div class="gw-title-line"></div>
+                </div>
+
+                <div class="gw-bezel-outer">
+                    <div class="gw-bezel-navy">
+                        <div class="gw-lcd-screen">
+                            <canvas id="lcdCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gw-wide-bar">
+                    <div class="gw-title-line"></div>
+                    <span>WIDE SCREEN</span>
+                    <div class="gw-title-line"></div>
+                </div>
+            </div>
+
+            <!-- RECHTE SEITE: GAME A / B / TIME, ALARM / ACL & 2 Rechte Fangtasten -->
+            <div class="h-full flex flex-col justify-between items-center py-1">
+                <!-- Obere Steuerknöpfe -->
+                <div class="w-full flex items-start justify-around px-1">
+                    <div class="flex flex-col items-center gap-1 sm:gap-1.5">
+                        <div class="flex flex-col items-center">
+                            <button id="btn-game-a" class="gw-pill-btn" aria-label="Game A starten"></button>
+                            <span class="gw-pill-label">GAME A</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <button id="btn-game-b" class="gw-pill-btn" aria-label="Game B starten"></button>
+                            <span class="gw-pill-label">GAME B</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <button id="btn-time" class="gw-pill-btn" aria-label="Uhrzeit anzeigen"></button>
+                            <span class="gw-pill-label">TIME</span>
+                        </div>
+                    </div>
+
+                    <!-- ALARM & ACL Pinholes -->
+                    <div class="flex flex-col items-center gap-2 sm:gap-3 pt-1">
+                        <div class="flex flex-col items-center">
+                            <button id="btn-alarm" class="gw-pinhole-btn" aria-label="Alarm testen" title="Piezo-Ton testen"></button>
+                            <span class="gw-pinhole-label">ALARM</span>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <button id="btn-acl" class="gw-pinhole-btn" aria-label="All Clear Reset" title="ACL Reset (Neustart & Highscore löschen)"></button>
+                            <span class="gw-pinhole-label">ACL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rechte rote Tasten (Oben-Rechts & Unten-Rechts) -->
+                <div class="flex flex-col items-center gap-3 sm:gap-5 mb-1">
+                    <div class="gw-red-btn-wrap">
+                        <button id="btn-tr" class="gw-red-btn" aria-label="Oben Rechts fangen" title="Oben Rechts (Taste P / O / 9)"></button>
+                        <div class="dir-arrow arrow-tl"></div>
+                    </div>
+                    <div class="gw-red-btn-wrap">
+                        <button id="btn-br" class="gw-red-btn" aria-label="Unten Rechts fangen" title="Unten Rechts (Taste L / K / 3)"></button>
+                        <div class="dir-arrow arrow-bl"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Kompakte Steuerungs- & Infoleiste unter dem Handheld -->
+    <div class="w-full max-w-[920px] mt-3 px-3 py-2.5 rounded-xl bg-stone-900/85 border border-stone-700/70 text-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm shadow-lg">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span class="font-bold text-amber-300">Steuerung:</span>
+            <span><kbd class="px-1.5 py-0.5 bg-stone-800 border border-stone-600 rounded text-amber-200">Q</kbd> / <kbd class="px-1.5 py-0.5 bg-stone-800 border border-stone-600 rounded text-amber-200">7</kbd> Oben-Links</span>
+            <span><kbd class="px-1.5 py-0.5 bg-stone-800 border border-stone-600 rounded text-amber-200">A</kbd> / <kbd class="px-1.5 py-0.5 bg-stone-800 border border-stone-600 rounded text-amber-200">1</kbd> Unten-Links</span>
+            <span><kbd class="px-1.5 py-0.5 bg-stone-800 border border-stone-600 rounded text-amber-200">P</kbd> / <kbd class="px-1.5 py-0.5 bg-stone-800 border border-stone-600 rounded text-amber-200">9</kbd> Oben-Rechts</span>
+            <span><kbd class="px-1.5 py-0.5 bg-stone-800 border border-stone-600 rounded text-amber-200">L</kbd> / <kbd class="px-1.5 py-0.5 bg-stone-800 border border-stone-600 rounded text-amber-200">3</kbd> Unten-Rechts</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 ml-auto">
+            <span id="highscore-badge" class="text-stone-300 font-semibold">Rekord: <strong id="highscore-val" class="text-amber-300">0</strong></span>
+            <button id="btn-mute" class="px-3 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-100 font-semibold transition cursor-pointer">
+                🔊 Ton: AN
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * NINTENDO GAME & WATCH - POPEYE (WIDE SCREEN LCD EDITION)
+         * Authentische 1981er LCD-Segment-Optik im Wide-Screen-Gehäuse:
+         * - Olivgrauer reflektierender LCD-Hintergrund mit dezentem Segment-Ghosting
+         * - Mehrfarbig aufgedrucktes Hafendock-Overlay (Stege, Wasser, Rampen)
+         * - Scharfe monochrome LCD-Segmente für alle 4 Popeye-Posen inkl. Beinen,
+         *   rollende Spinatdosen, 7-Segment-Anzeige & Miss-Markierungen.
+         */
+
+        const LCD_ON = '#1c2219';
+        const LCD_GHOST = 'rgba(28, 34, 25, 0.085)';
+
+        // ==========================================
+        // 1. SPIELZUSTAND & LOGIK
+        // ==========================================
+        const LANES = ['TL', 'BL', 'TR', 'BR'];
+        const RAMP_STEPS = 4;
+
+        const state = {
+            mode: 'TIME',
+            pose: 'TL',
+            score: 0,
+            highScore: parseInt(localStorage.getItem('gw_popeye_highscore') || '0', 10),
+            misses: 0,
+            maxMisses: 3,
+            gameOver: false,
+            cans: [],
+            splashes: [],
+            catchFlash: null,
+            tickTimer: 0,
+            tickCount: 0,
+            spawnCooldown: 0,
+            animTime: 0
+        };
+
+        const highscoreEl = document.getElementById('highscore-val');
+        if (highscoreEl) highscoreEl.textContent = state.highScore;
+
+        // ==========================================
+        // 2. WEB AUDIO PIEZO-SYNTHESIZER
+        // ==========================================
+        class PiezoSound {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            ensureCtx() {
+                if (!this.ctx && !this.muted) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+            beep(freq, duration = 0.045, type = 'square', gainVal = 0.08) {
+                if (this.muted) return;
+                try {
+                    this.ensureCtx();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {}
+            }
+            tick(stepIndex = 0) {
+                const freqs = [520, 580, 650, 740];
+                this.beep(freqs[stepIndex % freqs.length], 0.03, 'square', 0.045);
+            }
+            catchCan() {
+                this.beep(1046, 0.04, 'square', 0.09);
+                setTimeout(() => this.beep(1568, 0.065, 'square', 0.09), 42);
+            }
+            miss() {
+                this.beep(220, 0.14, 'square', 0.09);
+                setTimeout(() => this.beep(155, 0.22, 'square', 0.09), 130);
+            }
+            bonus() {
+                const notes = [880, 1174, 1318, 1760];
+                notes.forEach((n, i) => setTimeout(() => this.beep(n, 0.065, 'square', 0.08), i * 75));
+            }
+            gameOver() {
+                const notes = [330, 294, 262, 196];
+                notes.forEach((n, i) => setTimeout(() => this.beep(n, 0.14, 'square', 0.08), i * 160));
+            }
+        }
+        const sound = new PiezoSound();
+
+        // ==========================================
+        // 3. CANVAS SETUP & RAMPEN-KOORDINATEN
+        // ==========================================
+        const canvas = document.getElementById('lcdCanvas');
+        const ctx = canvas.getContext('2d');
+        const LOGICAL_W = 480;
+        const LOGICAL_H = 264;
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.max(1, Math.round(rect.width * dpr));
+            canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const CAN_POSITIONS = {
+            TL: [
+                { x: 34, y: 74, angle: 0.36 },
+                { x: 68, y: 90, angle: 1.15 },
+                { x: 102, y: 106, angle: 1.95 },
+                { x: 136, y: 120, angle: 2.75 }
+            ],
+            BL: [
+                { x: 34, y: 146, angle: 0.36 },
+                { x: 68, y: 162, angle: 1.15 },
+                { x: 102, y: 178, angle: 1.95 },
+                { x: 136, y: 192, angle: 2.75 }
+            ],
+            TR: [
+                { x: 446, y: 74, angle: -0.36 },
+                { x: 412, y: 90, angle: -1.15 },
+                { x: 378, y: 106, angle: -1.95 },
+                { x: 344, y: 120, angle: -2.75 }
+            ],
+            BR: [
+                { x: 446, y: 146, angle: -0.36 },
+                { x: 412, y: 162, angle: -1.15 },
+                { x: 378, y: 178, angle: -1.95 },
+                { x: 344, y: 192, angle: -2.75 }
+            ]
+        };
+
+        // ==========================================
+        // 4. KLASSISCHE GAME & WATCH LCD-GRAFIK
+        // ==========================================
+
+        // 7-Segment Bitmasken [a, b, c, d, e, f, g]
+        const DIGIT_SEGMENTS = {
+            '0': [1, 1, 1, 1, 1, 1, 0],
+            '1': [0, 1, 1, 0, 0, 0, 0],
+            '2': [1, 1, 0, 1, 1, 0, 1],
+            '3': [1, 1, 1, 1, 0, 0, 1],
+            '4': [0, 1, 1, 0, 0, 1, 1],
+            '5': [1, 0, 1, 1, 0, 1, 1],
+            '6': [1, 0, 1, 1, 1, 1, 1],
+            '7': [1, 1, 1, 0, 0, 0, 0],
+            '8': [1, 1, 1, 1, 1, 1, 1],
+            '9': [1, 1, 1, 1, 0, 1, 1],
+            ' ': [0, 0, 0, 0, 0, 0, 0]
+        };
+
+        function drawSevenSegmentDigit(x, y, w, h, char) {
+            const segs = DIGIT_SEGMENTS[char] || DIGIT_SEGMENTS[' '];
+            const t = 3.2;
+            const halfH = h / 2;
+
+            const drawSeg = (on, drawFn) => {
+                ctx.fillStyle = on ? LCD_ON : LCD_GHOST;
+                ctx.beginPath();
+                drawFn();
+                ctx.fill();
+            };
+
+            // a (oben)
+            drawSeg(segs[0], () => ctx.roundRect(x + t, y, w - 2 * t, t, 1.5));
+            // b (oben rechts)
+            drawSeg(segs[1], () => ctx.roundRect(x + w - t, y + t * 0.6, t, halfH - t * 0.9, 1.5));
+            // c (unten rechts)
+            drawSeg(segs[2], () => ctx.roundRect(x + w - t, y + halfH + t * 0.3, t, halfH - t * 0.9, 1.5));
+            // d (unten)
+            drawSeg(segs[3], () => ctx.roundRect(x + t, y + h - t, w - 2 * t, t, 1.5));
+            // e (unten links)
+            drawSeg(segs[4], () => ctx.roundRect(x, y + halfH + t * 0.3, t, halfH - t * 0.9, 1.5));
+            // f (oben links)
+            drawSeg(segs[5], () => ctx.roundRect(x, y + t * 0.6, t, halfH - t * 0.9, 1.5));
+            // g (mitte)
+            drawSeg(segs[6], () => ctx.roundRect(x + t, y + halfH - t / 2, w - 2 * t, t, 1.5));
+        }
+
+        /**
+         * Aufgedruckte farbige Hintergrund-Folie (Hafendock, Rampen, Wasser, Büsche)
+         * wie bei originalen Wide-Screen-LCD-Geräten.
+         */
+        function drawPrintedLCDScenery() {
+            ctx.save();
+
+            // Feiner LCD-Subpixel-Schimmer
+            ctx.fillStyle = 'rgba(255, 255, 245, 0.06)';
+            ctx.fillRect(0, 0, LOGICAL_W, 128);
+
+            const drawPrintedDock = (isLeft) => {
+                ctx.save();
+                if (!isLeft) {
+                    ctx.translate(LOGICAL_W, 0);
+                    ctx.scale(-1, 1);
+                }
+
+                // Aufgedruckte braune Holzpfähle & Verstrebungen
+                ctx.strokeStyle = '#8b4a26';
+                ctx.fillStyle = '#8b4a26';
+                ctx.lineWidth = 2;
+
+                [20, 56, 92].forEach(px => {
+                    ctx.strokeRect(px, 84, 6, 142);
+                });
+
+                // Horizontale & diagonale Dock-Balken
+                ctx.beginPath();
+                ctx.moveTo(10, 124);
+                ctx.lineTo(106, 124);
+                ctx.moveTo(10, 194);
+                ctx.lineTo(106, 194);
+                ctx.moveTo(23, 124);
+                ctx.lineTo(95, 194);
+                ctx.moveTo(95, 124);
+                ctx.lineTo(23, 194);
+                ctx.stroke();
+
+                // Aufgedruckter Kran / Mast im Hintergrund
+                ctx.strokeStyle = 'rgba(139, 74, 38, 0.65)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(42, 84);
+                ctx.lineTo(42, 54);
+                ctx.lineTo(76, 68);
+                ctx.stroke();
+
+                // Aufgedruckte grüne Hafenbüsche
+                ctx.fillStyle = '#2d7a47';
+                ctx.beginPath();
+                ctx.arc(36, 224, 13, Math.PI, 0);
+                ctx.arc(54, 224, 16, Math.PI, 0);
+                ctx.arc(74, 224, 12, Math.PI, 0);
+                ctx.fill();
+
+                // Aufgedruckte braune Laufstege (Rampen)
+                [
+                    { x1: 8, y1: 78, x2: 125, y2: 133 },
+                    { x1: 8, y1: 150, x2: 125, y2: 205 }
+                ].forEach(r => {
+                    ctx.strokeStyle = '#7c3f1d';
+                    ctx.lineWidth = 4.5;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(r.x1, r.y1);
+                    ctx.lineTo(r.x2, r.y2);
+                    ctx.stroke();
+                });
+
+                ctx.restore();
+            };
+
+            drawPrintedDock(true);
+            drawPrintedDock(false);
+
+            // Aufgedruckte blaue Wasserwellen unten & grüne Uferlinie unter Popeye
+            ctx.strokeStyle = '#246896';
+            ctx.lineWidth = 1.8;
+            const drawWaveLine = (x1, x2, y) => {
+                ctx.beginPath();
+                for (let x = x1; x < x2; x += 18) {
+                    ctx.moveTo(x, y);
+                    ctx.quadraticCurveTo(x + 4.5, y - 3, x + 9, y);
+                    ctx.quadraticCurveTo(x + 13.5, y + 3, x + 18, y);
+                }
+                ctx.stroke();
+            };
+
+            drawWaveLine(8, 130, 228);
+            drawWaveLine(16, 124, 238);
+            drawWaveLine(350, 472, 228);
+            drawWaveLine(356, 464, 238);
+            drawWaveLine(188, 292, 242);
+
+            // Grüne Bodenlinie unter Popeye
+            ctx.strokeStyle = '#2d7a47';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(175, 226);
+            ctx.lineTo(305, 226);
+            ctx.stroke();
+
+            // Aufgedrucktes "MISS" Label links & rechts
+            ctx.fillStyle = LCD_ON;
+            ctx.font = '800 10px Inter, sans-serif';
+            ctx.fillText('MISS', 88, 254);
+            ctx.fillText('MISS', 364, 254);
+
+            ctx.restore();
+        }
+
+        /**
+         * LCD-Segment für eine Spinatdose (aktiv oder als Ghosting-Schatten)
+         */
+        function drawLCDSpinachCan(x, y, angle, isActive) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+
+            const color = isActive ? LCD_ON : LCD_GHOST;
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 1.8;
+
+            // Dosen-Umriss
+            ctx.beginPath();
+            ctx.roundRect(-11, -8, 22, 16, 2);
+            ctx.stroke();
+
+            // Etiketten-Banderole in der Mitte
+            ctx.fillRect(-10.5, -4, 21, 8);
+
+            // Helle Aussparung im LCD-Segment ("SPINACH"-Balken)
+            if (isActive) {
+                ctx.fillStyle = '#aebaa6';
+                ctx.fillRect(-8, -1.5, 16, 3);
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * Monochromes LCD-Segment für Popeye in einer der 4 Fangposen (inkl. Beinen).
+         * Wird für alle 3 inaktiven Posen als Ghosting und für die aktive Pose tiefschwarz gezeichnet.
+         */
+        function drawLCDPopeyeSegment(pose, isActive) {
+            const isLeft = pose === 'TL' || pose === 'BL';
+            const isHigh = pose === 'TL' || pose === 'TR';
+
+            const baseX = isLeft ? 228 : 252;
+            const baseY = 224;
+            const ink = isActive ? LCD_ON : LCD_GHOST;
+            const bgCut = '#aebaa6';
+
+            ctx.save();
+            ctx.translate(baseX, baseY);
+            if (!isLeft) {
+                ctx.scale(-1, 1);
+            }
+
+            ctx.strokeStyle = ink;
+            ctx.fillStyle = ink;
+            ctx.lineWidth = 2.2;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+
+            // --- 1. BEINE & STIEFEL (LCD-Kontur mit hellem Inneren) ---
+            // Hinterer Stiefel
+            ctx.beginPath();
+            ctx.roundRect(10, -13, 21, 12, [4, 7, 2, 2]);
+            ctx.stroke();
+
+            // Vorderer Stiefel
+            ctx.beginPath();
+            ctx.roundRect(-33, -13, 23, 12, [7, 4, 2, 2]);
+            ctx.stroke();
+
+            // Matrosenhose (Kontur wie im klassischen LCD-Stil)
+            ctx.beginPath();
+            ctx.moveTo(-14, -51);
+            ctx.lineTo(14, -51);
+            ctx.lineTo(24, -12);
+            ctx.lineTo(8, -12);
+            ctx.lineTo(0, -31);
+            ctx.lineTo(-10, -12);
+            ctx.lineTo(-26, -12);
+            ctx.closePath();
+            ctx.stroke();
+
+            // --- 2. HINTERER ARM (angewinkelt mit Anker-Strich) ---
+            ctx.save();
+            ctx.translate(16, -83);
+            ctx.rotate(isHigh ? 0.25 : -0.15);
+
+            // Ärmel-Kontur
+            ctx.beginPath();
+            ctx.roundRect(-3, -5, 13, 11, 3);
+            ctx.stroke();
+
+            // Unterarm-Kontur
+            ctx.beginPath();
+            ctx.ellipse(17, 10, 8.5, 13.5, -0.25, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Kleines Anker-Segment
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(17, 5);
+            ctx.lineTo(17, 14);
+            ctx.moveTo(14, 8);
+            ctx.lineTo(20, 8);
+            ctx.stroke();
+
+            // Faust hinten
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(13, 23, 7, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // --- 3. OBERKÖRPER (Dunkel gefülltes LCD-Matrosenshirt mit hellem Kragen & Knöpfen) ---
+            ctx.save();
+            ctx.translate(0, -51);
+            ctx.rotate(isHigh ? -0.12 : -0.22);
+
+            // Gefülltes schwarzes Shirt-Segment
+            ctx.fillStyle = ink;
+            ctx.beginPath();
+            ctx.moveTo(-14, 0);
+            ctx.lineTo(14, 0);
+            ctx.lineTo(17, -36);
+            ctx.lineTo(-15, -36);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Helle Aussparungen nur im aktiven Zustand (V-Kragen, Gürtel & Knöpfe)
+            if (isActive) {
+                ctx.strokeStyle = bgCut;
+                ctx.fillStyle = bgCut;
+                ctx.lineWidth = 1.8;
+
+                // V-Kragen
+                ctx.beginPath();
+                ctx.moveTo(-11, -35);
+                ctx.lineTo(-2, -25);
+                ctx.lineTo(11, -35);
+                ctx.stroke();
+
+                // Gürtellinie
+                ctx.fillRect(-13, -4, 26, 2);
+
+                // Zwei weiße Knöpfe
+                [-12, -21].forEach(ky => {
+                    ctx.beginPath();
+                    ctx.arc(-4, ky, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.strokeStyle = ink;
+                ctx.fillStyle = ink;
+                ctx.lineWidth = 2.2;
+            }
+
+            // --- 4. VORDERER FANGARM ---
+            ctx.save();
+            ctx.translate(-14, -31);
+            ctx.rotate(isHigh ? 0.56 : -0.46);
+
+            // Gefüllter Ärmelansatz
+            ctx.fillStyle = ink;
+            ctx.beginPath();
+            ctx.roundRect(-14, -5.5, 15, 11, 3);
+            ctx.fill();
+
+            // Muskulöser Unterarm (LCD-Kontur)
+            ctx.beginPath();
+            ctx.ellipse(-34, 0, 17.5, 9.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Fanghand & Daumen
+            ctx.beginPath();
+            ctx.arc(-53, 0, 9, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.ellipse(-52, -9.5, 3.5, 6, -0.2, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // --- 5. KOPF, KINN, PFEIFE & MATROSENMÜTZE ---
+            ctx.save();
+            ctx.translate(-3, -44);
+            ctx.rotate(isHigh ? 0.14 : 0.05);
+
+            // Hals
+            ctx.beginPath();
+            ctx.roundRect(-4, -5, 10, 9, 2);
+            ctx.stroke();
+
+            // Saubere Kopf- & Kinnsilhouette
+            ctx.beginPath();
+            ctx.moveTo(9, -20);
+            ctx.bezierCurveTo(15, -18, 15, -7, 8, -4);
+            ctx.bezierCurveTo(3, -1, -7, 2, -13, -2);
+            ctx.bezierCurveTo(-18, -5, -17, -12, -12, -14);
+            ctx.bezierCurveTo(-11, -19, -4, -22, 9, -20);
+            ctx.closePath();
+            ctx.stroke();
+
+            // Kinn-Linie & Ohr
+            ctx.lineWidth = 1.7;
+            ctx.beginPath();
+            ctx.arc(-12.5, -6, 2, -0.6, 0.9);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(10.5, -11, 3.4, -1.2, 1.4);
+            ctx.stroke();
+
+            // Zugekniffenes Auge
+            ctx.beginPath();
+            ctx.moveTo(-7, -18);
+            ctx.lineTo(-2, -17);
+            ctx.moveTo(-6, -15);
+            ctx.lineTo(-2, -15.5);
+            ctx.stroke();
+
+            // Nase & Mund
+            ctx.beginPath();
+            ctx.ellipse(-11.5, -13.5, 4.5, 3.1, -0.1, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(-7, -9.5, 4.5, 0.15, Math.PI * 0.85);
+            ctx.stroke();
+
+            // Pfeife
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-12, -8.5);
+            ctx.lineTo(-23, -13);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.roundRect(-28, -18, 6.5, 7.5, 1.5);
+            ctx.stroke();
+
+            // Weiße Matrosenmütze + dunkler Schirm
+            ctx.beginPath();
+            ctx.ellipse(2, -23.5, 13, 5.8, -0.08, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = ink;
+            ctx.beginPath();
+            ctx.ellipse(-5, -19.8, 10, 2.6, -0.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+            ctx.restore();
+            ctx.restore();
+        }
+
+        /**
+         * Klassische Game & Watch LCD-Statusleiste oben:
+         * 4-stelliger 7-Segment-Score/Zeit, 3 Popeye-Kopf-Icons (Leben),
+         * 2-stelliger Bonus-Zähler & Miss-Dosen-Segmente.
+         */
+        function drawLCDStatusBar() {
+            ctx.save();
+
+            // 1. Vierstellige 7-Segment-Anzeige links (Punktestand oder Echtzeit)
+            let leftStr = '0000';
+            if (state.mode === 'TIME') {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                leftStr = `${hh}${mm}`;
+
+                // Blinkender Doppelpunkt in der Mitte der Uhrzeit
+                const colonOn = Math.floor(now.getMilliseconds() / 500) === 0;
+                ctx.fillStyle = colonOn ? LCD_ON : LCD_GHOST;
+                ctx.beginPath();
+                ctx.arc(82, 20, 2, 0, Math.PI * 2);
+                ctx.arc(82, 30, 2, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                leftStr = String(Math.min(9999, state.score)).padStart(4, ' ');
+            }
+
+            const digitPositions = [22, 52, 88, 118];
+            for (let i = 0; i < 4; i++) {
+                drawSevenSegmentDigit(digitPositions[i], 12, 22, 28, leftStr[i]);
+            }
+
+            // 2. Drei Popeye-Kopf-Segmente in der Mitte (verbleibende Leben)
+            for (let i = 0; i < state.maxMisses; i++) {
+                const alive = i < (state.maxMisses - state.misses);
+                const hx = 172 + i * 34;
+                const hy = 26;
+                const col = alive ? LCD_ON : LCD_GHOST;
+
+                ctx.strokeStyle = col;
+                ctx.fillStyle = col;
+                ctx.lineWidth = 1.7;
+
+                // Kopf & Kinn
+                ctx.beginPath();
+                ctx.arc(hx, hy + 1, 8.5, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Mütze
+                ctx.beginPath();
+                ctx.ellipse(hx, hy - 8.5, 9, 3.5, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillRect(hx - 7, hy - 6.5, 14, 2.2);
+
+                // Pfeife
+                ctx.beginPath();
+                ctx.moveTo(hx - 7, hy + 3);
+                ctx.lineTo(hx - 13, hy + 1);
+                ctx.stroke();
+                ctx.fillRect(hx - 15, hy - 1.5, 3.5, 4);
+            }
+
+            // 3. Zweistellige 7-Segment-Anzeige rechts (Rekord / Highscore)
+            const hiStr = String(Math.min(99, state.highScore)).padStart(2, '0');
+            drawSevenSegmentDigit(280, 12, 20, 28, hiStr[0]);
+            drawSevenSegmentDigit(308, 12, 20, 28, hiStr[1]);
+
+            // 4. Zwei kleine "MISS"-Dosen-Icons oben rechts
+            for (let m = 0; m < 2; m++) {
+                const mx = 354 + m * 36;
+                const my = 15;
+                const missActive = state.misses > m;
+                const col = missActive ? LCD_ON : LCD_GHOST;
+
+                ctx.strokeStyle = col;
+                ctx.fillStyle = col;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(mx, my, 24, 22, 3);
+                ctx.stroke();
+
+                ctx.font = '800 7px Inter, sans-serif';
+                ctx.fillText('MISS', mx + 3, my + 14);
+            }
+
+            // Modus-Indikator klein unter der Punktzahl
+            ctx.fillStyle = state.mode === 'GAME_A' ? LCD_ON : LCD_GHOST;
+            ctx.font = '800 8px Inter, sans-serif';
+            ctx.fillText('GAME A', 22, 50);
+
+            ctx.fillStyle = state.mode === 'GAME_B' ? LCD_ON : LCD_GHOST;
+            ctx.fillText('GAME B', 64, 50);
+
+            ctx.fillStyle = state.mode === 'TIME' ? LCD_ON : LCD_GHOST;
+            ctx.fillText('TIME', 108, 50);
+
+            ctx.restore();
+        }
+
+        /**
+         * LCD-Segment für heruntergefallene Dose + "X"-Markierung am Wasser
+         */
+        function drawLCDMissSplash(side, isActive) {
+            const col = isActive ? LCD_ON : LCD_GHOST;
+            const isLeft = side === 'LEFT';
+            const sx = isLeft ? 132 : 348;
+
+            ctx.save();
+            ctx.strokeStyle = col;
+            ctx.fillStyle = col;
+            ctx.lineWidth = 2;
+
+            // "X" über der zerbrochenen Dose
+            ctx.beginPath();
+            ctx.moveTo(sx - 6, 208);
+            ctx.lineTo(sx + 6, 220);
+            ctx.moveTo(sx + 6, 208);
+            ctx.lineTo(sx - 6, 220);
+            ctx.stroke();
+
+            // Liegende Dose im Wasser
+            ctx.save();
+            ctx.translate(sx + (isLeft ? 14 : -14), 232);
+            ctx.rotate(isLeft ? 0.5 : -0.5);
+            ctx.beginPath();
+            ctx.roundRect(-10, -7, 20, 14, 2);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 5. SPIEL-UPDATE & RENDER-SCHLEIFE
+        // ==========================================
+        function startGame(mode) {
+            state.mode = mode;
+            state.score = 0;
+            state.misses = 0;
+            state.gameOver = false;
+            state.cans = [];
+            state.splashes = [];
+            state.catchFlash = null;
+            state.tickTimer = 0;
+            state.tickCount = 0;
+            state.spawnCooldown = 1;
+            sound.catchCan();
+        }
+
+        function setPose(newPose) {
+            if (!LANES.includes(newPose)) return;
+            state.pose = newPose;
+            checkImmediateCatch();
+        }
+
+        function checkImmediateCatch() {
+            if (state.mode === 'TIME' || state.gameOver) return;
+            for (let i = state.cans.length - 1; i >= 0; i--) {
+                const can = state.cans[i];
+                if (can.lane === state.pose && can.step === RAMP_STEPS - 1) {
+                    state.cans.splice(i, 1);
+                    onCanCaught(can.lane);
+                }
+            }
+        }
+
+        function onCanCaught(lane) {
+            state.score += 1;
+            state.catchFlash = { lane, timer: 0.18 };
+            sound.catchCan();
+
+            if (state.score === 300 && state.misses > 0) {
+                state.misses = 0;
+                sound.bonus();
+            }
+
+            if (state.score > state.highScore) {
+                state.highScore = state.score;
+                localStorage.setItem('gw_popeye_highscore', String(state.highScore));
+                if (highscoreEl) highscoreEl.textContent = state.highScore;
+            }
+        }
+
+        function getTickInterval() {
+            const base = state.mode === 'GAME_B' ? 0.48 : 0.62;
+            const speedUp = Math.min(0.28, Math.floor(state.score / 15) * 0.02);
+            return Math.max(0.22, base - speedUp);
+        }
+
+        function advanceSimulationTick() {
+            state.tickCount++;
+
+            if (state.mode === 'TIME') {
+                for (let i = state.cans.length - 1; i >= 0; i--) {
+                    const can = state.cans[i];
+                    can.step++;
+                    if (can.step >= RAMP_STEPS - 1) {
+                        state.pose = can.lane;
+                        state.cans.splice(i, 1);
+                    }
+                }
+                if (state.cans.length < 2 && Math.random() < 0.65) {
+                    const lane = LANES[Math.floor(Math.random() * LANES.length)];
+                    state.cans.push({ lane, step: 0 });
+                }
+                return;
+            }
+
+            if (state.gameOver) return;
+
+            let anyMoved = false;
+            for (let i = state.cans.length - 1; i >= 0; i--) {
+                const can = state.cans[i];
+                can.step++;
+                anyMoved = true;
+
+                if (can.step === RAMP_STEPS - 1) {
+                    if (state.pose === can.lane) {
+                        state.cans.splice(i, 1);
+                        onCanCaught(can.lane);
+                    }
+                } else if (can.step >= RAMP_STEPS) {
+                    state.cans.splice(i, 1);
+                    state.misses++;
+                    const side = (can.lane === 'TL' || can.lane === 'BL') ? 'LEFT' : 'RIGHT';
+                    state.splashes.push({ side, timer: 1.0 });
+                    sound.miss();
+
+                    if (state.misses >= state.maxMisses) {
+                        state.gameOver = true;
+                        sound.gameOver();
+                        return;
+                    }
+                }
+            }
+
+            if (anyMoved) {
+                sound.tick(state.tickCount);
+            }
+
+            state.spawnCooldown--;
+            const maxConcurrent = state.mode === 'GAME_B'
+                ? Math.min(4, 2 + Math.floor(state.score / 25))
+                : Math.min(3, 1 + Math.floor(state.score / 20));
+
+            if (state.spawnCooldown <= 0 && state.cans.length < maxConcurrent) {
+                const freeLanes = LANES.filter(l => !state.cans.some(c => c.lane === l && c.step <= 1));
+                if (freeLanes.length > 0) {
+                    const chosen = freeLanes[Math.floor(Math.random() * freeLanes.length)];
+                    state.cans.push({ lane: chosen, step: 0 });
+                    state.spawnCooldown = state.mode === 'GAME_B' ? 1 : (Math.random() < 0.4 ? 1 : 2);
+                }
+            }
+        }
+
+        function renderScreen() {
+            ctx.save();
+            ctx.scale(canvas.width / LOGICAL_W, canvas.height / LOGICAL_H);
+            ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+            // 1. Aufgedruckte farbige Hintergrund-Folie (Docks, Wasser, Rampen)
+            drawPrintedLCDScenery();
+
+            // 2. 7-Segment-Anzeige & Leben-Köpfe oben
+            drawLCDStatusBar();
+
+            // 3. Alle 16 Spinatdosen-Segmente (inaktive als Ghosting, aktive schwarz)
+            for (const lane of LANES) {
+                for (let step = 0; step < RAMP_STEPS; step++) {
+                    const pos = CAN_POSITIONS[lane][step];
+                    const isActive = state.cans.some(c => c.lane === lane && c.step === step);
+                    drawLCDSpinachCan(pos.x, pos.y, pos.angle, isActive);
+                }
+            }
+
+            // 4. Miss-Segmente links & rechts unten (Ghosting + aktiver Treffer)
+            const leftSplashActive = state.splashes.some(s => s.side === 'LEFT');
+            const rightSplashActive = state.splashes.some(s => s.side === 'RIGHT');
+            drawLCDMissSplash('LEFT', leftSplashActive);
+            drawLCDMissSplash('RIGHT', rightSplashActive);
+
+            // 5. Alle 4 Popeye-LCD-Posen (zuerst die 3 inaktiven als Ghosting, dann aktive Pose)
+            for (const p of LANES) {
+                if (p !== state.pose) {
+                    drawLCDPopeyeSegment(p, false);
+                }
+            }
+            drawLCDPopeyeSegment(state.pose, true);
+
+            // 6. Dezenter LCD-Schlagschatten für realistische Glastiefe
+            ctx.save();
+            ctx.globalAlpha = 0.08;
+            ctx.translate(2, 2);
+            drawLCDPopeyeSegment(state.pose, true);
+            ctx.restore();
+
+            // 7. Game-Over-Anzeige im LCD-Stil
+            if (state.gameOver) {
+                ctx.save();
+                ctx.fillStyle = '#aebaa6';
+                ctx.strokeStyle = LCD_ON;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(148, 86, 184, 48, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = LCD_ON;
+                ctx.font = '900 17px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('GAME OVER', 240, 109);
+
+                ctx.font = '700 10px Inter, sans-serif';
+                ctx.fillText('PRESS GAME A / B', 240, 125);
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        let lastFrameTime = performance.now();
+        function gameLoop(now) {
+            const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+            state.animTime += dt;
+
+            state.tickTimer += dt;
+            const interval = getTickInterval();
+            if (state.tickTimer >= interval) {
+                state.tickTimer -= interval;
+                advanceSimulationTick();
+            }
+
+            if (state.catchFlash) {
+                state.catchFlash.timer -= dt;
+                if (state.catchFlash.timer <= 0) state.catchFlash = null;
+            }
+            for (let i = state.splashes.length - 1; i >= 0; i--) {
+                state.splashes[i].timer -= dt;
+                if (state.splashes[i].timer <= 0) state.splashes.splice(i, 1);
+            }
+
+            renderScreen();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ==========================================
+        // 6. EVENT LISTENER (BUTTONS & TASTATUR)
+        // ==========================================
+        function bindButton(id, handler) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                el.classList.add('pressed');
+                handler();
+            });
+            const release = () => el.classList.remove('pressed');
+            el.addEventListener('pointerup', release);
+            el.addEventListener('pointerleave', release);
+            el.addEventListener('pointercancel', release);
+        }
+
+        bindButton('btn-tl', () => setPose('TL'));
+        bindButton('btn-bl', () => setPose('BL'));
+        bindButton('btn-tr', () => setPose('TR'));
+        bindButton('btn-br', () => setPose('BR'));
+
+        bindButton('btn-game-a', () => startGame('GAME_A'));
+        bindButton('btn-game-b', () => startGame('GAME_B'));
+        bindButton('btn-time', () => {
+            state.mode = 'TIME';
+            state.gameOver = false;
+            state.cans = [];
+            sound.tick(1);
+        });
+        bindButton('btn-alarm', () => sound.bonus());
+        bindButton('btn-acl', () => {
+            state.highScore = 0;
+            localStorage.removeItem('gw_popeye_highscore');
+            if (highscoreEl) highscoreEl.textContent = '0';
+            startGame('GAME_A');
+        });
+
+        const muteBtn = document.getElementById('btn-mute');
+        if (muteBtn) {
+            muteBtn.addEventListener('click', () => {
+                sound.muted = !sound.muted;
+                muteBtn.textContent = sound.muted ? '🔇 Ton: AUS' : '🔊 Ton: AN';
+                if (!sound.muted) sound.tick(2);
+            });
+        }
+
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (key === 'q' || key === '7' || key === 'w') setPose('TL');
+            else if (key === 'a' || key === '1' || key === 's') setPose('BL');
+            else if (key === 'p' || key === 'o' || key === '9' || key === 'e') setPose('TR');
+            else if (key === 'l' || key === 'k' || key === '3' || key === 'd') setPose('BR');
+            else if (key === 'enter' && (state.gameOver || state.mode === 'TIME')) startGame('GAME_A');
+        });
+
+        window.onload = function () {
+            resizeCanvas();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
